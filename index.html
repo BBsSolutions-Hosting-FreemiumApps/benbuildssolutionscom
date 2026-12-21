@@ -16,19 +16,10 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='9'%20fill='%2312100d'/%3E%3Cpath%20d='M11%206.5v19M11%206.5h6.2a4.75%204.75%200%200%201%200%209.5H11m0%200h7.2a4.75%204.75%200%200%201%200%209.5H11'%20fill='none'%20stroke='%23a8b394'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
-/* Zonder JavaScript blijft alles zichtbaar; met JavaScript wacht de inhoud op de intro. */
-document.documentElement.classList.add('js', 'is-locked');
-/* Vangnet: draait het hoofdscript niet (of faalt het), dan blijft niemand achter de intro hangen. */
+document.documentElement.classList.add('js');
 window.__bbsRelease = function () {
-  var d = document, r = d.documentElement;
-  var i = d.getElementById('video-popup'), v = d.getElementById('intro-video'), p = d.getElementById('page');
-  window.__bbsFailsafeFired = true;
-  try { if (v) v.pause(); } catch (e) {}
-  r.classList.add('is-ready'); r.classList.remove('is-locked');
-  if (p) p.removeAttribute('inert');
-  if (i) { i.classList.add('fade-out'); i.setAttribute('aria-hidden', 'true'); i.setAttribute('inert', ''); }
-  /* Draait het hoofdscript niet, dan is de kaart anders een dode knop: open dan de live versie */
-  var t = d.getElementById('magazine-trigger');
+  /* Draait het hoofdscript niet, dan opent de kaart de live versie. */
+  var t = document.getElementById('magazine-trigger');
   if (t && !t.__bbsHooked) {
     t.__bbsHooked = true;
     t.addEventListener('click', function () {
@@ -38,7 +29,6 @@ window.__bbsRelease = function () {
 };
 window.__bbsFailsafe = setTimeout(window.__bbsRelease, 4000);
 </script>
-<noscript><style>.intro{display:none!important}</style></noscript>
 <style>
 /* ---------- Lettertypen (ingebed, latin-subset; geen losse bestanden) ---------- */
 @font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:500;font-display:swap;
@@ -97,7 +87,6 @@ img,svg,video{display:block}
 
 :focus-visible{outline:2px solid var(--paper);outline-offset:3px}
 :focus:not(:focus-visible){outline:none}
-main:focus{outline:none}
 
 /* ---------- Sfeer: een lichtbron achter de kop, fijn korrel ---------- */
 .atmos{position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -247,43 +236,6 @@ html:not(.js) #magazine-trigger{display:none}
 .foot{padding-top:14px;border-top:1px solid var(--line)}
 .foot p{font-size:.8125rem;color:var(--text-3)}
 
-/* ---------- Opbouw na de intro ---------- */
-.js:not(.is-ready) .rv{opacity:0;translate:0 16px}
-.js .rv{transition:opacity .8s var(--ease) calc(var(--i,0) * 95ms),translate .8s var(--ease) calc(var(--i,0) * 95ms)}
-
-/* ---------- Intro-overlay ---------- */
-.intro{
-  position:fixed;inset:0;z-index:1000;
-  display:grid;place-items:center;background:#000;
-  padding:max(72px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(72px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
-  overscroll-behavior:contain;
-  transition:opacity .6s ease,visibility 0s linear .6s;
-}
-.intro.fade-out{opacity:0;visibility:hidden;pointer-events:none}
-.intro-stage{
-  width:min(100%,calc((100vh - 144px) * 16 / 9));
-  width:min(100%,calc((100svh - 144px) * 16 / 9));
-  aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;
-  box-shadow:0 0 0 1px rgba(240,234,217,.09),0 40px 120px -40px rgba(143,156,126,.22);
-}
-.intro-stage video{width:100%;height:100%;object-fit:contain;background:#000}
-.intro-skip{
-  position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));
-  min-height:44px;padding:0 20px;border-radius:999px;
-  background:rgba(240,234,217,.07);border:1px solid rgba(240,234,217,.22);color:var(--text-2);
-  font:500 .9375rem/1 var(--sans);cursor:pointer;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  transition:background-color .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease);
-}
-.intro-skip:hover{background:rgba(240,234,217,.14);color:var(--paper-2);border-color:rgba(240,234,217,.4)}
-.intro-stage video{cursor:pointer}
-.intro-ctl{position:absolute;z-index:2;top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));display:flex;gap:8px}
-.intro-ctl .ctl{
-  background:rgba(240,234,217,.07);border:1px solid rgba(240,234,217,.22);color:var(--text-2);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-}
-.intro-ctl .ctl:hover{background:rgba(240,234,217,.14);color:var(--paper-2);border-color:rgba(240,234,217,.4)}
-
 /* ---------- Voorbeeld-dialoog ---------- */
 .dlg{
   position:fixed;inset:0;z-index:900;
@@ -388,11 +340,11 @@ video::cue{background:rgba(18,16,13,.84);color:#f5f1e6;font-family:var(--sans);f
 
 /* Volledig scherm: het hele blad, met de eigen bediening */
 .dlg-sheet:fullscreen{width:100vw;height:100vh;max-width:none;padding:0;border:0;border-radius:0;background:#000;box-shadow:none;animation:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex;flex-direction:column}
-.dlg-sheet:fullscreen .dlg-head,.dlg-sheet:fullscreen .dlg-foot{display:none}
+.dlg-sheet:fullscreen:not([data-failed]) .dlg-head,.dlg-sheet:fullscreen:not([data-failed]) .dlg-foot{display:none}
 .dlg-sheet:fullscreen .dlg-stage{flex:1;aspect-ratio:auto;border-radius:0}
 .dlg-sheet:fullscreen .dlg-bottom{padding:4px 12px 8px}
 .dlg-sheet:-webkit-full-screen{width:100vw;height:100vh;max-width:none;padding:0;border:0;border-radius:0;background:#000;box-shadow:none;animation:none;display:flex;flex-direction:column}
-.dlg-sheet:-webkit-full-screen .dlg-head,.dlg-sheet:-webkit-full-screen .dlg-foot{display:none}
+.dlg-sheet:-webkit-full-screen:not([data-failed]) .dlg-head,.dlg-sheet:-webkit-full-screen:not([data-failed]) .dlg-foot{display:none}
 .dlg-sheet:-webkit-full-screen .dlg-stage{flex:1;aspect-ratio:auto;border-radius:0}
 .dlg-sheet:-webkit-full-screen .dlg-bottom{padding:4px 12px 8px}
 
@@ -456,10 +408,6 @@ video::cue{background:rgba(18,16,13,.84);color:#f5f1e6;font-family:var(--sans);f
   .card-title{font-size:1.3125rem}
   .card-cap{gap:2px 12px}
   .what{font-size:.8125rem}
-  /* Intro: beeld over de volle breedte, Overslaan binnen duimbereik */
-  .intro{padding:0}
-  .intro-stage{width:100%;border-radius:0;box-shadow:none}
-  .intro-skip{top:auto;right:auto;left:50%;translate:-50% 0;bottom:max(28px,calc(env(safe-area-inset-bottom) + 16px));min-height:56px;padding:0 40px;font-size:1rem}
   /* Dialoog: onderblad met beeld over de volle breedte */
   .dlg{padding:0;place-items:end stretch;background:rgba(8,7,5,.92)}
   .dlg-sheet{width:100%;margin:0;padding:0;border-radius:22px 22px 0 0;border-width:1px 0 0}
@@ -482,9 +430,6 @@ video::cue{background:rgba(18,16,13,.84);color:#f5f1e6;font-family:var(--sans);f
 
 /* ---------- Beweging beperken ---------- */
 @media (prefers-reduced-motion:reduce){
-  .js:not(.is-ready) .rv{opacity:1;translate:none}
-  .js .rv{transition:none}
-  .intro{transition:none}
   .dlg,.dlg-sheet{animation:none}
   .unmute::after{display:none}
   .unmute{scale:1}
@@ -494,27 +439,6 @@ video::cue{background:rgba(18,16,13,.84);color:#f5f1e6;font-family:var(--sans);f
 </style>
 </head>
 <body>
-
-<!-- Intro-video -->
-<section id="video-popup" class="intro" aria-label="Introductievideo">
-  <button id="close-btn" class="intro-skip" type="button">Overslaan</button>
-  <div class="intro-ctl" role="group" aria-label="Introbediening">
-    <button id="intro-play" class="ctl" type="button" aria-label="Pauzeren" data-on>
-      <svg class="i-a" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="f" d="M8 5.2v13.6a.6.6 0 0 0 .9.5l10.8-6.8a.6.6 0 0 0 0-1L8.9 4.7a.6.6 0 0 0-.9.5z"/></svg>
-      <svg class="i-b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3"/></svg>
-    </button>
-    <button id="intro-mute" class="ctl" type="button" aria-label="Dempen" aria-pressed="true" data-on>
-      <svg class="i-a" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="f" d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>
-      <svg class="i-b" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="f" d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M16.2 9.6l4.6 4.8M20.8 9.6l-4.6 4.8"/></svg>
-    </button>
-  </div>
-  <div class="intro-stage">
-    <video id="intro-video" autoplay muted playsinline>
-      <source src="generated_video%20(1).mp4" type="video/mp4">
-      Uw browser ondersteunt de videotag niet.
-    </video>
-  </div>
-</section>
 
 <!-- Voorbeeld van magazine.bbss.to -->
 <div id="magazine-popup" class="dlg" role="dialog" aria-modal="true" aria-labelledby="magazine-caption" hidden>
@@ -534,7 +458,7 @@ video::cue{background:rgba(18,16,13,.84);color:#f5f1e6;font-family:var(--sans);f
         <span class="unmute-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path class="f" d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M16.2 9.6l4.6 4.8M20.8 9.6l-4.6 4.8"/></svg></span>
         <span class="unmute-label">Zet geluid aan</span>
       </button>
-      <p id="magazine-error" class="dlg-err" role="status" hidden><strong>De video kan niet geladen worden.</strong><span>Open de live versie om het voorbeeld te bekijken.</span></p>
+      <p id="magazine-error" class="dlg-err" role="status" hidden><strong>De video kan niet worden afgespeeld.</strong><span>Open de live versie om het voorbeeld te bekijken.</span></p>
     </div>
     <div class="dlg-bottom">
       <div class="dlg-bar" role="group" aria-label="Videobediening">
@@ -568,21 +492,21 @@ video::cue{background:rgba(18,16,13,.84);color:#f5f1e6;font-family:var(--sans);f
 
 <div class="page" id="page">
   <header>
-    <div class="brand rv" style="--i:0">
+    <div class="brand">
       <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x=".5" y=".5" width="31" height="31" rx="9"/><path d="M11 6.5v19M11 6.5h6.2a4.75 4.75 0 0 1 0 9.5H11m0 0h7.2a4.75 4.75 0 0 1 0 9.5H11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>Ben Builds Solutions</span>
     </div>
   </header>
 
-  <main id="main" tabindex="-1">
+  <main>
     <div class="copy">
-      <h1 class="rv" style="--i:1"><span class="nb">Klaar om te</span> <em>beginnen?</em></h1>
-      <p class="lede rv" style="--i:2">Neem direct contact met mij op via jouw favoriete platform. We reageren zo snel mogelijk!</p>
-      <ul class="prices rv" style="--i:3" role="list" aria-label="Prijzen">
+      <h1><span class="nb">Klaar om te</span> <em>beginnen?</em></h1>
+      <p class="lede">Neem direct contact met mij op via jouw favoriete platform. We reageren zo snel mogelijk!</p>
+      <ul class="prices" role="list" aria-label="Prijzen">
         <li><span class="amount">€13</span><span class="what"><span>Kant-en-klaar.</span> <span>U plaatst zelf de inhoud.</span></span></li>
         <li><span class="amount">€31</span><span class="what"><span>Wij plaatsen</span> <span>de inhoud voor u.</span></span></li>
       </ul>
-      <div class="pills rv" style="--i:4">
+      <div class="pills">
         <a class="pill pill-wa" href="https://wa.me/31634001904" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
@@ -598,7 +522,7 @@ video::cue{background:rgba(18,16,13,.84);color:#f5f1e6;font-family:var(--sans);f
       </div>
     </div>
 
-    <div class="show rv" style="--i:5">
+    <div class="show">
       <button id="magazine-trigger" class="card" type="button" aria-haspopup="dialog" aria-controls="magazine-popup">
         <span class="card-media">
           <span class="card-frame">
@@ -635,7 +559,7 @@ video::cue{background:rgba(18,16,13,.84);color:#f5f1e6;font-family:var(--sans);f
     </div>
   </main>
 
-  <footer class="foot rv" style="--i:6">
+  <footer class="foot">
     <p>© 2026 Ben Builds Solutions</p>
   </footer>
 </div>
@@ -656,16 +580,10 @@ const POSTER = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCA
 
   function init() {
     var page = document.getElementById('page');
-    var main = document.getElementById('main');
-    /* Is het vangnet al afgegaan voordat dit script draaide? Dan staat de pagina al vrij. */
-    var released = !!window.__bbsFailsafeFired;
-
     var video = document.getElementById('magazine-video');
 
     /* ---------- Vergrendeling: scroll + inert achtergrond ---------- */
-    var open = { intro: !released, dialog: false };
-    function sync() {
-      var locked = open.intro || open.dialog;
+    function sync(locked) {
       root.classList.toggle('is-locked', locked);
       if (locked) page.setAttribute('inert', ''); else page.removeAttribute('inert');
     }
@@ -674,7 +592,7 @@ const POSTER = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCA
     function focusables(scope) {
       var list = scope.querySelectorAll('a[href], button, input:not([type="hidden"]), [tabindex]:not([tabindex="-1"])');
       return Array.prototype.filter.call(list, function (el) {
-        return !el.disabled && !el.hidden && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+        return el.tabIndex >= 0 && !el.disabled && !el.closest('[inert]') && !el.hidden && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
       });
     }
     function trap(e, scope) {
@@ -682,109 +600,10 @@ const POSTER = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCA
       var items = focusables(scope);
       if (!items.length) { e.preventDefault(); return; }
       var first = items[0], last = items[items.length - 1], active = document.activeElement;
-      if (!scope.contains(active)) { e.preventDefault(); first.focus(); }
+      if (items.indexOf(active) === -1) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
       else if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
     }
-
-    /* ---------- Opbouw (de enige georkestreerde beweging) ---------- */
-    var fontsReady = Promise.resolve();
-    if (document.fonts && document.fonts.load) {
-      fontsReady = Promise.race([
-        Promise.all([
-          document.fonts.load('500 1em "Cormorant Garamond"'),
-          document.fonts.load('italic 500 1em "Cormorant Garamond"'),
-          document.fonts.load('600 1em "Instrument Sans"')
-        ]).catch(function () {}),
-        new Promise(function (r) { setTimeout(r, 1500); })
-      ]);
-    }
-    var revealed = false;
-    function reveal(delay) {
-      if (revealed) return;
-      revealed = true;
-      fontsReady.then(function () {
-        setTimeout(function () { requestAnimationFrame(function () { root.classList.add('is-ready'); }); }, delay || 0);
-      });
-    }
-
-    /* ---------- Intro-overlay ---------- */
-    var intro = document.getElementById('video-popup');
-    var introVideo = document.getElementById('intro-video');
-    var introClose = document.getElementById('close-btn');
-    var introDone = false;
-    var introStarted = false;
-    var introTimer = 0;
-
-    function closeIntro() {
-      if (introDone) return;
-      introDone = true;
-      clearTimeout(introTimer);
-      var hadFocus = intro.contains(document.activeElement);
-      try { introVideo.pause(); } catch (e) {}
-      intro.classList.add('fade-out');
-      intro.setAttribute('aria-hidden', 'true');
-      intro.setAttribute('inert', '');
-      open.intro = false;
-      sync();
-      if (hadFocus) { try { main.focus({ preventScroll: true }); } catch (e) {} }
-      reveal(140);
-    }
-    if (released) {
-      /* Het vangnet liet de intro al verdwijnen: niet opnieuw vergrendelen */
-      introDone = true;
-      try { introVideo.pause(); } catch (e) {}
-      intro.classList.add('fade-out');
-      intro.setAttribute('aria-hidden', 'true');
-      intro.setAttribute('inert', '');
-    } else if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      /* Beweging beperkt: de intro speelt niet automatisch af */
-      closeIntro();
-    } else {
-      introClose.addEventListener('click', closeIntro);
-      /* Eigen bediening: tikken op het beeld of de knop pauzeert; de tweede knop zet het geluid aan of uit */
-      var introPlayBtn = document.getElementById('intro-play');
-      var introMuteBtn = document.getElementById('intro-mute');
-      var syncIntroPlay = function () {
-        var playing = !introVideo.paused && !introVideo.ended;
-        setOn(introPlayBtn, playing);
-        introPlayBtn.setAttribute('aria-label', playing ? 'Pauzeren' : 'Afspelen');
-      };
-      var syncIntroMute = function () {
-        var m = introVideo.muted || introVideo.volume === 0;
-        setOn(introMuteBtn, m);
-        introMuteBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
-      };
-      var toggleIntro = function () {
-        if (introVideo.paused) { var p = introVideo.play(); if (p && typeof p.catch === 'function') p.catch(function () {}); }
-        else introVideo.pause();
-      };
-      introPlayBtn.addEventListener('click', toggleIntro);
-      introVideo.addEventListener('click', toggleIntro);
-      introMuteBtn.addEventListener('click', function () {
-        if (introVideo.muted || introVideo.volume === 0) { introVideo.muted = false; if (introVideo.volume === 0) introVideo.volume = 1; }
-        else introVideo.muted = true;
-        syncIntroMute();
-      });
-      ['play', 'pause', 'ended'].forEach(function (ev) { introVideo.addEventListener(ev, syncIntroPlay); });
-      introVideo.addEventListener('volumechange', syncIntroMute);
-      introVideo.addEventListener('ended', closeIntro);
-      introVideo.addEventListener('error', closeIntro);
-      var introSource = introVideo.querySelector('source');
-      if (introSource) introSource.addEventListener('error', closeIntro);
-      introVideo.addEventListener('playing', function () { introStarted = true; clearTimeout(introTimer); });
-      /* Hapert het laden of weigert de browser af te spelen, dan sluit de intro vanzelf */
-      introTimer = setTimeout(function () { if (!introStarted) closeIntro(); }, 6000);
-      var introPlay = introVideo.play();
-      if (introPlay && typeof introPlay.catch === 'function') introPlay.catch(closeIntro);
-      /* Het bestand kan al mislukt zijn voordat deze luisteraars er waren. Pas na een korte pauze
-         kijken: tijdens het inlezen van de pagina staat networkState nog even op 3 (nog geen bron). */
-      setTimeout(function () {
-        if (introVideo.error || introVideo.ended || introVideo.networkState === 3) closeIntro();
-      }, 300);
-    }
-    sync();
-    if (released) reveal(0);
 
     /* ---------- Voorbeeld-dialoog ---------- */
     var trigger = document.getElementById('magazine-trigger');
@@ -802,6 +621,7 @@ const POSTER = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCA
     var bar = dlg.querySelector('.dlg-bar');
     var stage = dlg.querySelector('.dlg-stage');
     var failed = false;
+    var playAttempt = 0;
     var downOnBackdrop = false;
 
     function setOn(el, on) { if (on) el.setAttribute('data-on', ''); else el.removeAttribute('data-on'); }
@@ -811,8 +631,19 @@ const POSTER = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCA
       return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
     }
     function safePlay() {
-      var p = video.play();
-      if (p && typeof p.catch === 'function') p.catch(function () {});
+      var attempt = ++playAttempt;
+      function onReject() {
+        if (!dlg.hidden && attempt === playAttempt) fail();
+      }
+      try {
+        var p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(onReject);
+      } catch (e) { onReject(); }
+    }
+    function togglePlayback() {
+      if (failed) return;
+      if (video.paused) safePlay();
+      else { ++playAttempt; video.pause(); }
     }
     function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
 
@@ -863,8 +694,8 @@ const POSTER = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCA
       else video.muted = true;
       syncMute();
     });
-    playBtn.addEventListener('click', function () { if (video.paused) safePlay(); else video.pause(); });
-    video.addEventListener('click', function () { if (video.paused) safePlay(); else video.pause(); });
+    playBtn.addEventListener('click', togglePlayback);
+    video.addEventListener('click', togglePlayback);
 
     seek.addEventListener('pointerdown', function () { seeking = true; });
     ['pointerup', 'pointercancel', 'change', 'blur'].forEach(function (ev) { seek.addEventListener(ev, function () { seeking = false; }); });
@@ -941,16 +772,21 @@ const POSTER = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCA
     document.addEventListener('fullscreenchange', syncFs);
     document.addEventListener('webkitfullscreenchange', syncFs);
 
-    /* Lukt het laden niet, dan staat er een korte uitleg in plaats van een stille knop */
+    /* Bij een videofout blijft de live versie bereikbaar. */
     function fail() {
       failed = true;
       try { video.pause(); } catch (e) {}
       syncPlay();
-      var hadFocus = document.activeElement === unmute;
+      var active = document.activeElement;
+      var moveFocus = active === unmute || bar.contains(active) || !dlg.contains(active);
+      sheet.setAttribute('data-failed', '');
       syncMute();
       errBox.hidden = false;
       bar.setAttribute('inert', '');
-      if (hadFocus) { try { dlgClose.focus({ preventScroll: true }); } catch (e) {} }
+      if (video.webkitDisplayingFullscreen && video.webkitExitFullscreen) {
+        try { video.webkitExitFullscreen(); } catch (e) {}
+      }
+      if (!dlg.hidden && moveFocus) { try { dlgClose.focus({ preventScroll: true }); } catch (e) {} }
     }
     var promoSource = video.querySelector('source');
     if (promoSource) promoSource.addEventListener('error', fail);
@@ -958,10 +794,15 @@ const POSTER = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCA
 
     function openDialog() {
       dlg.hidden = false;
-      open.dialog = true;
       downOnBackdrop = false;
-      sync();
-      if (failed) { failed = false; errBox.hidden = true; bar.removeAttribute('inert'); try { video.load(); } catch (e) {} }
+      sync(true);
+      if (failed) {
+        failed = false;
+        errBox.hidden = true;
+        bar.removeAttribute('inert');
+        sheet.removeAttribute('data-failed');
+        try { video.load(); } catch (e) {}
+      }
       /* Altijd gedempt starten; play() direct vanuit de klik */
       video.muted = true;
       syncMute();
@@ -975,10 +816,10 @@ const POSTER = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCA
       if (dlg.hidden) return;
       if (fsElement()) { var exit = document.exitFullscreen || document.webkitExitFullscreen; if (exit) { try { exit.call(document); } catch (e) {} } }
       dlg.hidden = true;
-      open.dialog = false;
+      ++playAttempt;
       video.pause();
       try { video.currentTime = 0; } catch (e) {}
-      sync();
+      sync(false);
       try { trigger.focus({ preventScroll: true }); } catch (e) {}
     }
 
@@ -1002,7 +843,6 @@ const POSTER = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCA
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || fsElement()) return;
       if (!dlg.hidden) { e.preventDefault(); closeDialog(); }
-      else if (!introDone) { e.preventDefault(); closeIntro(); }
     });
 
     /* Alles opgebouwd: het vangnet is niet meer nodig */
