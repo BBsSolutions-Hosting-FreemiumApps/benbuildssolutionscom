@@ -814,13 +814,22 @@ const POSTER = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCA
     }
     function closeDialog() {
       if (dlg.hidden) return;
-      if (fsElement()) { var exit = document.exitFullscreen || document.webkitExitFullscreen; if (exit) { try { exit.call(document); } catch (e) {} } }
+      var pendingExit;
+      if (fsElement()) {
+        var exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { try { pendingExit = exit.call(document); } catch (e) {} }
+      }
       dlg.hidden = true;
       ++playAttempt;
       video.pause();
       try { video.currentTime = 0; } catch (e) {}
       sync(false);
-      try { trigger.focus({ preventScroll: true }); } catch (e) {}
+
+      function restoreFocus() {
+        if (dlg.hidden) { try { trigger.focus({ preventScroll: true }); } catch (e) {} }
+      }
+      if (pendingExit && typeof pendingExit.then === 'function') pendingExit.then(restoreFocus, restoreFocus);
+      else restoreFocus();
     }
 
     trigger.addEventListener('click', openDialog);
